@@ -33,6 +33,7 @@ namespace IngameScript
          * 2. Go to the 'conversionRates' dictionary. Update refinery efficiencies for new ores.
          * 3. Go to 'oreToIngot' and 'ingotToOres' to ensure correct mappings if new Ores refine into multiple Ingots.
          */
+        //LCDAssemblerMissingIngots
 
         // This file contains your actual script.
         //
@@ -94,23 +95,11 @@ namespace IngameScript
         private const string titleGroup = "Assembler group: {0} ({1} assemblers)";
         private const string titleGroupSmallLCD = "{0} ({1} assemblers)";
         private const string titleAuto = "{0} assemblers on grid";
-        private const string lcd1Title = "Components: available | in production";
-        private const string lcd2Title = "Ingots: available | needed | missing";
-        private const string lcd3Title = "Ores: available | needed | missing";
+        private const string lcd2Title = "Ingots:          available | needed| missing";
         private const string monospaceFontName = "Monospace";
         private const string effectivenessString = "Effectiveness:";
-
-        private const string refineryMessage =
-            "Math done with ~{0:F2}% refinery effectiveness\n({1}{2} ports with yield modules) ({3})";
-
-        private const string refineryMessageCauseUser = "user input";
-        private const string refineryMessageCauseAvg = "grid average";
-        private const string scrapMetalMessage = "{0} {1} can be used to save {2} {3}";
         private const string thousands = "k", millions = "M", billions = "G";
         private const string noAssembler = "No assemblers found";
-        private const string basicRefineryEffUsed = "^Basic refinery conversion rate";
-        private const string noRefineryFound = " (no refinery found)";
-        private const string betterYield = " (better yield)";
 
 // ENUMS FOR MODDED ITEMS
         private enum Ingots
@@ -125,6 +114,7 @@ namespace IngameScript
             Silver,
             Stone,
             Uranium,
+            Ice,
 
             // MODDED INGOTS
             Aluminium,
@@ -133,7 +123,7 @@ namespace IngameScript
             Copper,
             Tin,
             Spice,
-            Galena,
+            GalenaIngot,
             Unobtany,
             Titanium,
             Lead,
@@ -143,23 +133,23 @@ namespace IngameScript
             Potassium,
             Nitrogen,
             Carbon,
-            Duranium,
+            DuraniumIngot,
             Coal,
-            Hyperium,
+            HyperiumIngot,
             Iridium,
             Chlorine,
             Helium,
-            Ceramic,
+            CeramicTile,
             Mercury,
             Osmium,
             Perchlorate,
-            Nadium,
+            Nadium_Crystal,
             Sulfur,
             Trinium,
             Tungsten,
             Vecuronium,
             Zinc,
-            Kaldaryn,
+            KaldarynShard,
             Fulgurius,
             Fluorite,
             Pentaxid,
@@ -168,61 +158,13 @@ namespace IngameScript
             Sodium,
             Phosphorus,
             Rhodium,
-            Faradium,
+            FaradiumPellet,
             PrototechScrap,
-            Calcium
-        }
-
-        private enum Ores
-        {
-            Cobalt,
-            Gold,
-            Ice,
-            Iron,
-            Magnesium,
-            Nickel,
-            Platinum,
-            Scrap,
-            Silicon,
-            Silver,
-            Stone,
-            Uranium,
-
-            // MODDED ORES
-            Deuterium,
-            Bauxite,
-            Lithium,
-            Copper,
-            Spice,
-            Shale,
             Calcium,
-            Sulfur,
-            Phosphorus,
-            Tungsten,
-            Marble,
-            Sodium,
             Neodymium,
-            Mercury,
-            Osmium,
-            Duranium,
-            Kaldaryn,
-            Neutronium,
-            Rhodium,
-            Potassium,
-            Nitre,
-            Tin,
-            Lead,
-            Galena,
-            Hyperium,
-            LiquidOxygen,
-            LiquidHydrogen,
-            Stromatolith,
-            Nadium,
-            Trinium,
-            Zinc,
-            Carbon,
-            Coal,
-            Iridium
+            Kapireon,
+            Refined_Substance_RDelta,
+            RTG_Plutonium238
         }
 
         private readonly Dictionary<string, string> componentTranslation = new Dictionary<string, string>()
@@ -383,7 +325,7 @@ namespace IngameScript
             [Ingots.Copper] = "Copper Ingot",
             [Ingots.Tin] = "Tin Ingot",
             [Ingots.Spice] = "Spice",
-            [Ingots.Galena] = "Galena Ingot",
+            [Ingots.GalenaIngot] = "Galena Ingot",
             [Ingots.Unobtany] = "Unobtany Ingot",
             [Ingots.Titanium] = "Titanium Ingot",
             [Ingots.Lead] = "Lead Ingot",
@@ -393,23 +335,23 @@ namespace IngameScript
             [Ingots.Potassium] = "Potassium",
             [Ingots.Nitrogen] = "Nitrogen",
             [Ingots.Carbon] = "Carbon",
-            [Ingots.Duranium] = "Duranium Ingot",
+            [Ingots.DuraniumIngot] = "Duranium Ingot",
             [Ingots.Coal] = "Coal",
-            [Ingots.Hyperium] = "Hyperium Ingot",
+            [Ingots.HyperiumIngot] = "Hyperium Ingot",
             [Ingots.Iridium] = "Iridium Ingot",
             [Ingots.Chlorine] = "Chlorine",
             [Ingots.Helium] = "Helium",
-            [Ingots.Ceramic] = "Ceramic Tile",
+            [Ingots.CeramicTile] = "Ceramic Tile",
             [Ingots.Mercury] = "Mercury",
             [Ingots.Osmium] = "Osmium Ingot",
             [Ingots.Perchlorate] = "Perchlorate",
-            [Ingots.Nadium] = "Nadium Crystal",
+            [Ingots.Nadium_Crystal] = "Nadium Crystal",
             [Ingots.Sulfur] = "Sulfur",
             [Ingots.Trinium] = "Trinium Ingot",
             [Ingots.Tungsten] = "Tungsten Ingot",
             [Ingots.Vecuronium] = "Vecuronium Ingot",
             [Ingots.Zinc] = "Zinc Ingot",
-            [Ingots.Kaldaryn] = "Kaldaryn Shard",
+            [Ingots.KaldarynShard] = "Kaldaryn Shard",
             [Ingots.Fulgurius] = "Fulgurius Ingot",
             [Ingots.Fluorite] = "Fluorite",
             [Ingots.Pentaxid] = "Pentaxid",
@@ -418,60 +360,10 @@ namespace IngameScript
             [Ingots.Sodium] = "Sodium",
             [Ingots.Phosphorus] = "Phosphorus",
             [Ingots.Rhodium] = "Rhodium Ingot",
-            [Ingots.Faradium] = "Faradium Pellet",
+            [Ingots.FaradiumPellet] = "Faradium Pellet",
             [Ingots.PrototechScrap] = "Prototech Scrap",
+            [Ingots.Ice] = "Ice",
             [Ingots.Calcium] = "Calcium Ingot",
-        };
-
-        private readonly Dictionary<Ores, string> oreTranslation = new Dictionary<Ores, string>()
-        {
-            [Ores.Cobalt] = "Cobalt Ore",
-            [Ores.Gold] = "Gold Ore",
-            [Ores.Ice] = "Ice",
-            [Ores.Iron] = "Iron Ore",
-            [Ores.Magnesium] = "Magnesium Ore",
-            [Ores.Nickel] = "Nickel Ore",
-            [Ores.Platinum] = "Platinum Ore",
-            [Ores.Scrap] = "Scrap Metal",
-            [Ores.Silicon] = "Silicon Ore",
-            [Ores.Silver] = "Silver Ore",
-            [Ores.Stone] = "Stone",
-            [Ores.Uranium] = "Uranium Ore",
-            // MODDED
-            [Ores.Deuterium] = "Deuterium Ore",
-            [Ores.Bauxite] = "Bauxite Ore",
-            [Ores.Lithium] = "Lithium Ore",
-            [Ores.Copper] = "Copper Ore",
-            [Ores.Spice] = "Spice Ore",
-            [Ores.Shale] = "Oil Shale",
-            [Ores.Calcium] = "Calcium Ore",
-            [Ores.Sulfur] = "Sulfur Ore",
-            [Ores.Phosphorus] = "Phosphorus Ore",
-            [Ores.Tungsten] = "Tungsten Ore",
-            [Ores.Marble] = "Marble",
-            [Ores.Sodium] = "Sodium Ore",
-            [Ores.Neodymium] = "Neodymium Ore",
-            [Ores.Mercury] = "Mercury Ore",
-            [Ores.Osmium] = "Osmium Ore",
-            [Ores.Duranium] = "Duranium Ore",
-            [Ores.Kaldaryn] = "Kaldaryn Ore",
-            [Ores.Neutronium] = "Neutronium Ore",
-            [Ores.Rhodium] = "Rhodium Ore",
-            [Ores.Potassium] = "Potassium Ore",
-            [Ores.Nitre] = "Nitre Ore",
-            [Ores.Tin] = "Tin Ore",
-            [Ores.Lead] = "Lead Ore",
-            [Ores.Galena] = "Galena Ore",
-            [Ores.Hyperium] = "Hyperium Ore",
-            [Ores.LiquidOxygen] = "Liquid Oxygen",
-            [Ores.LiquidHydrogen] = "Liquid Hydrogen",
-            [Ores.Stromatolith] = "Stromatolith",
-            [Ores.Nadium] = "Nadium Ore",
-            [Ores.Trinium] = "Trinium Ore",
-            [Ores.Zinc] = "Zinc Ore",
-            [Ores.Carbon] = "Carbon Ore",
-            [Ores.Coal] = "Coal Ore",
-            [Ores.Iridium] = "Iridium Ore",
         };
 /*****************************************************/
 /************ END OF LOCALIZATION STRINGS ************/
@@ -535,7 +427,7 @@ namespace IngameScript
                 },
                 ["BallBearing"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Tin] = 25, [Ingots.Potassium] = 45, [Ingots.Carbon] = 20, [Ingots.Helium] = 15, [Ingots.Iron] = 65 },
                 ["Brass"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Lithium] = 9, [Ingots.Copper] = 6, [Ingots.Spice] = 3, [Ingots.Iron] = 30},
-                ["CeramicPlate"] = new Dictionary<Ingots, VRage.MyFixedPoint>(){ [Ingots.Ceramic] = 50, [Ingots.Copper] = 120, [Ingots.Stone] = 25, [Ingots.Iron] = 20 },
+                ["CeramicPlate"] = new Dictionary<Ingots, VRage.MyFixedPoint>(){ [Ingots.CeramicTile] = 50, [Ingots.Copper] = 120, [Ingots.Stone] = 25, [Ingots.Iron] = 20 },
                 ["Chain"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Perchlorate] = 60, [Ingots.Stromaticite] = 90, [Ingots.Nitrogen] = 45, [Ingots.Iron] = 140, [Ingots.Magnesium] = 50 },
                 ["CopperWire"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Copper] = 1 }, // TODO
                 ["Diode"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Tin] = 20, [Ingots.Brass] = 25, [Ingots.Spice] = 15, [Ingots.Nickel] = 45, [Ingots.Magnesium] = 15 },
@@ -554,7 +446,7 @@ namespace IngameScript
                 ["Sensor"] = new Dictionary<Ingots, VRage.MyFixedPoint>()
                     { [Ingots.Tin] = 15, [Ingots.Copper] = 20, [Ingots.Brass] = 45, [Ingots.Nickel] = 20, [Ingots.Silver] = 30, [Ingots.Platinum] = 10 },
                 ["SmallCopperTube"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Copper] = 90, [Ingots.Aluminium] = 40, [Ingots.Iron] = 50, [Ingots.Nickel] = 45, [Ingots.Cobalt] = 25 },
-                ["SteelBolt"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Perchlorate] = 20, [Ingots.Ceramic] = 15, [Ingots.Stone] = 60, [Ingots.Iron] = 45 },
+                ["SteelBolt"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Perchlorate] = 20, [Ingots.CeramicTile] = 15, [Ingots.Stone] = 60, [Ingots.Iron] = 45 },
                 ["SteelPulley"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Nickel] = 15, [Ingots.Cobalt] = 45, [Ingots.Iron] = 55 },
                 ["SteelSpring"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Coal] = 35, [Ingots.Perchlorate] = 25, [Ingots.Carbon] = 15, [Ingots.Iron] = 45, [Ingots.Cobalt] = 40, [Ingots.Silicon] = 40 },
                 ["SteelWire"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Oil] = 115, [Ingots.Stromaticite] = 50, [Ingots.Calcium] = 35, [Ingots.Chlorine] = 30, [Ingots.Iron] = 90 },
@@ -565,17 +457,17 @@ namespace IngameScript
                 //Tier 2
                 ["AdvancedThrustModule"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Lead] = 35,[Ingots.Sulfur] = 90,[Ingots.Titanium] = 35,[Ingots.Mercury] = 50,[Ingots.Copper] = 75,[Ingots.Chlorine] = 35,[Ingots.Iron] = 150,[Ingots.Cobalt] = 45,[Ingots.Platinum] = 50 },
                 ["AluminiumFanBlade"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Lead] = 45,[Ingots.Aluminium] = 90,[Ingots.Zinc] = 50,[Ingots.Tungsten] = 45 },
-                ["AluminiumPlate"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Lead] = 45,[Ingots.Aluminium] = 100,[Ingots.Duranium] = 90,[Ingots.Iron] = 50 },
+                ["AluminiumPlate"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Lead] = 45,[Ingots.Aluminium] = 100,[Ingots.DuraniumIngot] = 90,[Ingots.Iron] = 50 },
                 ["CapacitorBank"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Aluminium] = 55,[Ingots.Zinc] = 150,[Ingots.Titanium] = 140,[Ingots.Pentaxid] = 55,[Ingots.Sodium] = 50,[Ingots.Phosphorus] = 30,[Ingots.Nickel] = 100,[Ingots.Silicon] = 70,[Ingots.Gold] = 80 },
                 ["Circuit"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Lithium] = 45,[Ingots.Sulfur] = 50,[Ingots.Mercury] = 55,[Ingots.Tungsten] = 25,[Ingots.Pentaxid] = 100,[Ingots.Stromaticite] = 90,[Ingots.Helium] = 50,[Ingots.Nickel] = 100,[Ingots.Cobalt] = 115 }, // improved Scheme
-                ["CompositePlate"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Zinc] = 90,[Ingots.Titanium] = 120, [Ingots.Brass] = 50, [Ingots.Duranium] = 65, [Ingots.Nitrogen] = 45, [Ingots.Iron] = 100, [Ingots.Cobalt] = 90, [Ingots.Silicon] = 45, [Ingots.Gold] = 60 },
+                ["CompositePlate"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Zinc] = 90,[Ingots.Titanium] = 120, [Ingots.Brass] = 50, [Ingots.DuraniumIngot] = 65, [Ingots.Nitrogen] = 45, [Ingots.Iron] = 100, [Ingots.Cobalt] = 90, [Ingots.Silicon] = 45, [Ingots.Gold] = 60 },
                 ["CoolingHeatsink"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Lead] = 100, [Ingots.Aluminium] = 150, [Ingots.Sulfur] = 55, [Ingots.Zinc] = 75, [Ingots.Brass] = 75, [Ingots.Carbon] = 120, [Ingots.Chlorine] = 25, [Ingots.Helium] = 25, [Ingots.Sodium] = 40, [Ingots.Phosphorus] = 65, [Ingots.Silver] = 80, [Ingots.Platinum] = 15 },
                 ["CopperPlate"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Sulfur] = 20, [Ingots.Tungsten] = 45, [Ingots.Copper] = 120, [Ingots.Brass] = 90, [Ingots.Iron] = 35, [Ingots.Cobalt] = 50 },
                 ["Cutters"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Lead] = 45, [Ingots.Mercury] = 60, [Ingots.Tungsten] = 120, [Ingots.Stromaticite] = 20, [Ingots.Phosphorus] = 30, [Ingots.Iron] = 150, [Ingots.Nickel] = 45, [Ingots.Cobalt] = 25 },
                 ["DenseSteelPlate"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Zinc] = 150, [Ingots.Titanium] = 50, [Ingots.Tin] = 115, [Ingots.Spice] = 100, [Ingots.Potassium] = 90, [Ingots.Sodium] = 120, [Ingots.Iron] = 50 },
-                ["DuraniumPlate"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Aluminium] = 55, [Ingots.Copper] = 45, [Ingots.Duranium] = 90, [Ingots.Iron] = 100, [Ingots.Cobalt] = 30 },
-                ["Heatsink"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Aluminium] = 100, [Ingots.Zinc] = 45, [Ingots.Tungsten] = 90, [Ingots.Perchlorate] = 30, [Ingots.Duranium] = 35, [Ingots.Nickel] = 90, [Ingots.Cobalt] = 115, [Ingots.Silicon] = 135 },
-                ["HeatSink-T2"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Lead] = 90, [Ingots.Aluminium] = 45, [Ingots.Zinc] = 115, [Ingots.Mercury] = 30, [Ingots.Tungsten] = 25, [Ingots.Perchlorate] = 35, [Ingots.Duranium] = 100, [Ingots.Nitrogen] = 55, [Ingots.Nickel] = 90, [Ingots.Silicon] = 105 },
+                ["DuraniumPlate"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Aluminium] = 55, [Ingots.Copper] = 45, [Ingots.DuraniumIngot] = 90, [Ingots.Iron] = 100, [Ingots.Cobalt] = 30 },
+                ["Heatsink"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Aluminium] = 100, [Ingots.Zinc] = 45, [Ingots.Tungsten] = 90, [Ingots.Perchlorate] = 30, [Ingots.DuraniumIngot] = 35, [Ingots.Nickel] = 90, [Ingots.Cobalt] = 115, [Ingots.Silicon] = 135 },
+                ["HeatSink-T2"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Lead] = 90, [Ingots.Aluminium] = 45, [Ingots.Zinc] = 115, [Ingots.Mercury] = 30, [Ingots.Tungsten] = 25, [Ingots.Perchlorate] = 35, [Ingots.DuraniumIngot] = 100, [Ingots.Nitrogen] = 55, [Ingots.Nickel] = 90, [Ingots.Silicon] = 105 },
                 ["LeadAcidCell"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Lead] = 100, [Ingots.Aluminium] = 35, [Ingots.Sulfur] = 90, [Ingots.Perchlorate] = 140, [Ingots.Oil] = 25, [Ingots.Nitrogen] = 75, [Ingots.Iron] = 60, [Ingots.Nickel] = 45 },
                 ["LeadPlate"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Lead] = 90, [Ingots.Aluminium] = 45, [Ingots.Sulfur] = 50, [Ingots.Tin] = 25, [Ingots.Nitrogen] = 40, [Ingots.Iron] = 100 },
                 ["LiSCell"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Lead] = 45, [Ingots.Sulfur] = 100, [Ingots.Zinc] = 55, [Ingots.Mercury] = 25, [Ingots.Perchlorate] = 35, [Ingots.Oil] = 100, [Ingots.Chlorine] = 70, [Ingots.Magnesium] = 120 }, // Lithium-sulfur battery
@@ -583,10 +475,47 @@ namespace IngameScript
                 ["PolyCarbonatePlate"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Lead] = 45, [Ingots.Zinc] = 25, [Ingots.Carbon] = 150, [Ingots.Helium] = 45, [Ingots.Iron] = 50, [Ingots.Magnesium] = 90 },
                 ["Reinforced_Mesh"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Lithium] = 50, [Ingots.Zinc] = 90, [Ingots.Titanium] = 150, [Ingots.Copper] = 90, [Ingots.Stromaticite] = 50, [Ingots.Calcium] = 120, [Ingots.Iron] = 45 },
                 ["ReinforcedPlate"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Lead] = 100, [Ingots.Aluminium] = 120, [Ingots.Titanium] = 150, [Ingots.Copper] = 55, [Ingots.Carbon] = 45, [Ingots.Iron] = 50 },
-                ["ShieldFrequencyModule"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Zinc] = 90, [Ingots.Titanium] = 35, [Ingots.Tungsten] = 70, [Ingots.Pentaxid] = 95, [Ingots.Kaldaryn] = 100, [Ingots.Potassium] = 50, [Ingots.Sodium] = 30 },
+                ["ShieldFrequencyModule"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Zinc] = 90, [Ingots.Titanium] = 35, [Ingots.Tungsten] = 70, [Ingots.Pentaxid] = 95, [Ingots.KaldarynShard] = 100, [Ingots.Potassium] = 50, [Ingots.Sodium] = 30 },
                 ["TitaniumPlate"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Titanium] = 150, [Ingots.Tin] = 90, [Ingots.Copper] = 120, [Ingots.Iron] = 25, [Ingots.Silicon] = 110 },
                 ["TitaniumTube"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Titanium] = 90, [Ingots.Tin] = 70, [Ingots.Copper] = 50, [Ingots.Carbon] = 25, [Ingots.Iron] = 120 },
+                //Tier 3
+                ["AdvancedReactorBundle"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Zinc] = 150, [Ingots.Mercury] = 90, [Ingots.Tungsten] = 75, [Ingots.Osmium] = 120, [Ingots.HyperiumIngot] = 50, [Ingots.DuraniumIngot] = 80, [Ingots.Rhodium] = 52, [Ingots.Nadium_Crystal] = 100, [Ingots.Silver] = 83, [Ingots.Gold] = 25},
+                ["ArcReactorcomponent"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Aluminium] = 50, [Ingots.Sulfur] = 35, [Ingots.Tin] = 150, [Ingots.Brass] = 120, [Ingots.Nitrogen] = 55, [Ingots.Trinium] = 75, [Ingots.Neodymium] = 50, [Ingots.Nadium_Crystal] = 140, [Ingots.Cobalt] = 45, [Ingots.Silver] = 55},
+                ["BareBrassWire"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Lead] = 45, [Ingots.Sulfur] = 20, [Ingots.Iridium] = 25, [Ingots.Brass] = 60, [Ingots.Rhodium] = 30, [Ingots.Carbon] = 15, [Ingots.Iron] = 30, [Ingots.Gold] = 35},
+                ["BrazingRod"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Titanium] = 90, [Ingots.Osmium] = 60, [Ingots.Oil] = 15, [Ingots.HyperiumIngot] = 20, [Ingots.Helium] = 25, [Ingots.Phosphorus] = 4, [Ingots.Iron] = 25, [Ingots.Silver] = 30},
+                ["CopperZincPlate"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Zinc] = 25, [Ingots.Osmium] = 60, [Ingots.Copper] = 20, [Ingots.Brass] = 90, [Ingots.HyperiumIngot] = 120, [Ingots.Neutronium] = 20, [Ingots.Iron] = 50},
+                ["dcZincPlate"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Aluminium] = 120, [Ingots.Zinc] = 25, [Ingots.Tungsten] = 20, [Ingots.HyperiumIngot] = 50, [Ingots.Rhodium] = 90, [Ingots.Iron] = 50},
+                ["DiamondTooling"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Sulfur] = 45, [Ingots.Osmium] = 90, [Ingots.Tin] = 75, [Ingots.Brass] = 62, [Ingots.Rhodium] = 120, [Ingots.Neutronium] = 40, [Ingots.Iron] = 50, [Ingots.Gold] = 20, [Ingots.Carbon] = 30, [Ingots.Nitrogen] = 20},
+                ["FaradiumRing"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Iridium] = 100, [Ingots.FaradiumPellet] = 140, [Ingots.Iron] = 75, [Ingots.Magnesium] = 100, [Ingots.Platinum] = 50},
+                ["Filter"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Coal] = 100, [Ingots.Osmium] = 45, [Ingots.Pentaxid] = 60, [Ingots.Spice] = 15, [Ingots.Stone] = 45},
+                ["Flashpowder"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Sulfur] = 90, [Ingots.HyperiumIngot] = 120, [Ingots.Sodium] = 110, [Ingots.Nadium_Crystal] = 20, [Ingots.Magnesium] = 150, [Ingots.Gold] = 100},
+                ["FocusPrysm"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Lithium] = 90, [Ingots.Sulfur] = 60, [Ingots.Potassium] = 75, [Ingots.FaradiumPellet] = 30, [Ingots.Trinium] = 150, [Ingots.Neutronium] = 120, [Ingots.Nadium_Crystal] = 90, [Ingots.Magnesium] = 25},
+                ["KC_Component"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Osmium] = 150, [Ingots.Iridium] = 120, [Ingots.Perchlorate] = 90, [Ingots.DuraniumIngot] = 40, [Ingots.KaldarynShard] = 50, [Ingots.Sodium] = 55, [Ingots.Iron] = 50, [Ingots.Platinum] = 24},
+                ["LargeCopperTube"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Aluminium] = 45, [Ingots.Tungsten] = 75, [Ingots.Copper] = 150, [Ingots.FaradiumPellet] = 20, [Ingots.Neutronium] = 50, [Ingots.Iron] = 90, [Ingots.Nickel] = 100, [Ingots.Cobalt] = 115},
+                ["LiIonCell"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Lithium] = 100, [Ingots.Sulfur] = 90, [Ingots.Osmium] = 150, [Ingots.Iridium] = 120, [Ingots.Brass] = 24, [Ingots.HyperiumIngot] = 45, [Ingots.Platinum] = 65},
+                ["Optic"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Sulfur] = 90, [Ingots.Iridium] = 100, [Ingots.HyperiumIngot] = 120, [Ingots.FaradiumPellet] = 55, [Ingots.Nadium_Crystal] = 115, [Ingots.Phosphorus] = 135},
+                ["PowerCoupler"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Zinc] = 45, [Ingots.Mercury] = 120, [Ingots.Rhodium] = 95, [Ingots.Trinium] = 90, [Ingots.Phosphorus] = 100, [Ingots.Platinum] = 150},
+                ["PowerRegulator"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Osmium] = 120, [Ingots.Perchlorate] = 90, [Ingots.Oil] = 50, [Ingots.Rhodium] = 55, [Ingots.Trinium] = 100, [Ingots.Neutronium] = 70, [Ingots.Gold] = 70},
+                ["TitaniumAlloyPlate"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Titanium] = 150, [Ingots.Coal] = 45, [Ingots.Iridium] = 30, [Ingots.Calcium] = 20, [Ingots.Rhodium] = 25, [Ingots.Iron] = 100, [Ingots.Silicon] = 90},
+                ["Trinium"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Lead] = 50, [Ingots.Titanium] = 90, [Ingots.Brass] = 45, [Ingots.Rhodium] = 120, [Ingots.Trinium] = 150, [Ingots.Nickel] = 40, [Ingots.Gold] = 25},
+                ["TungstenAlloyPlate"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Tungsten] = 50, [Ingots.Osmium] = 45, [Ingots.Iridium] = 94, [Ingots.Brass] = 120, [Ingots.Iron] = 25, [Ingots.Nickel] = 45, [Ingots.Cobalt] = 50},
+                ["WarpCell"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Zinc] = 140, [Ingots.Iridium] = 90, [Ingots.Oil] = 45, [Ingots.Rhodium] = 100, [Ingots.Helium] = 45, [Ingots.Neodymium] = 60, [Ingots.Cobalt] = 50},
+                //Tier 4
+                ["CPU"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Fluorite] = 120, [Ingots.Acidium] = 90, [Ingots.FaradiumPellet] = 95, [Ingots.Silicon] = 100, [Ingots.Gold] = 30, [Ingots.Platinum] = 40},
+                ["CryoPump"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Sulfur] = 45, [Ingots.Fluorite] = 90, [Ingots.Acidium] = 120, [Ingots.Fulgurius] = 50, [Ingots.Unobtany] = 75, [Ingots.Rhodium] = 35, [Ingots.Nadium_Crystal] = 50},
+                ["Datachip"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Acidium] = 100, [Ingots.Kapireon] = 130, [Ingots.GalenaIngot] = 150},
+                ["Neutronium"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Titanium] = 45, [Ingots.Acidium] = 100, [Ingots.Fulgurius] = 90, [Ingots.Vecuronium] = 50, [Ingots.Neutronium] = 40, [Ingots.Platinum] = 150, [Ingots.Uranium] = 70},
+                ["Octocore"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Fulgurius] = 90, [Ingots.Kapireon] = 50, [Ingots.Vecuronium] = 100, [Ingots.Trinium] = 90, [Ingots.Nadium_Crystal] = 40, [Ingots.Magnesium] = 55},
+                ["Plasmaturbine"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Titanium] = 45, [Ingots.Acidium] = 100, [Ingots.Fulgurius] = 90, [Ingots.Vecuronium] = 50, [Ingots.Neutronium] = 40, [Ingots.Platinum] = 150, [Ingots.Uranium] = 70},
+                ["PWMCircuit"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Osmium] = 80, [Ingots.Unobtany] = 50, [Ingots.GalenaIngot] = 105, [Ingots.FaradiumPellet] = 70, [Ingots.Cobalt] = 30, [Ingots.Silicon] = 37},
+                ["RDeltaGravitationalManipulator"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Osmium] = 20, [Ingots.Kapireon] = 40, [Ingots.Unobtany] = 50, [Ingots.Refined_Substance_RDelta] = 40, [Ingots.Rhodium] = 100, [Ingots.Trinium] = 45, [Ingots.Nadium_Crystal] = 25},
+                ["SafetyBypass"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Fluorite] = 80, [Ingots.Fulgurius] = 95, [Ingots.Refined_Substance_RDelta] = 100, [Ingots.Neutronium] = 100, [Ingots.Silver] = 30, [Ingots.Platinum] = 24},
+                ["StrongTitanPlate"] = new Dictionary<Ingots, VRage.MyFixedPoint>() { [Ingots.Titanium] = 50, [Ingots.Fluorite] = 30, [Ingots.Acidium] = 20, [Ingots.Osmium] = 120, [Ingots.GalenaIngot] = 60, [Ingots.DuraniumIngot] = 90, [Ingots.Chlorine] = 50, [Ingots.Neodymium] = 90},
+                ["Xenucore"] = new Dictionary<Ingots, VRage.MyFixedPoint>() {[Ingots.Osmium] = 100, [Ingots.Fulgurius] = 60, [Ingots.Vecuronium] = 75, [Ingots.HyperiumIngot] = 90, [Ingots.Trinium] = 20, [Ingots.Iron] = 150, [Ingots.Magnesium] = 75, [Ingots.Uranium] = 20},
 
+                ["Nitrogen"] = new Dictionary<Ingots, VRage.MyFixedPoint>() {[Ingots.Ice] = 20, [Ingots.Iron] = 20, [Ingots.Stone] = 20},
+                ["Chlorine"] = new Dictionary<Ingots, VRage.MyFixedPoint>() {[Ingots.Ice] = 20, [Ingots.Iron] = 30, [Ingots.Perchlorate] = 20},
+                ["Helium"] = new Dictionary<Ingots, VRage.MyFixedPoint>() {[Ingots.Ice] = 30, [Ingots.Iron] = 25, [Ingots.Magnesium] = 20},
 
                 // VANILLA AMMO
                 ["NATO_25x184mmMagazine"] = new Dictionary<Ingots, VRage.MyFixedPoint>()
@@ -692,127 +621,6 @@ namespace IngameScript
                 ["FlareGun"] = new Dictionary<Ingots, VRage.MyFixedPoint>()
                     { [Ingots.Iron] = 5, [Ingots.Nickel] = 1 }, // TODO
             };
-
-        private readonly Dictionary<string, string> blueprintDefSubtypeToItemSubtype = new Dictionary<string, string>()
-        {
-            ["OxygenBottle"] = "OxygenBottle",
-            ["HydrogenBottle"] = "HydrogenBottle",
-            ["ConstructionComponent"] = "Construction",
-            ["GirderComponent"] = "Girder",
-            ["MetalGrid"] = "MetalGrid",
-            ["InteriorPlate"] = "InteriorPlate",
-            ["SteelPlate"] = "SteelPlate",
-            ["SmallTube"] = "SmallTube",
-            ["LargeTube"] = "LargeTube",
-            ["MotorComponent"] = "Motor",
-            ["Display"] = "Display",
-            ["BulletproofGlass"] = "BulletproofGlass",
-            ["ComputerComponent"] = "Computer",
-            ["ReactorComponent"] = "Reactor",
-            ["ThrustComponent"] = "Thrust",
-            ["GravityGeneratorComponent"] = "GravityGenerator",
-            ["MedicalComponent"] = "Medical",
-            ["RadioCommunicationComponent"] = "RadioCommunication",
-            ["DetectorComponent"] = "Detector",
-            ["Canvas"] = "Canvas",
-            ["ExplosivesComponent"] = "Explosives",
-            ["SolarCell"] = "SolarCell",
-            ["PowerCell"] = "PowerCell",
-            ["ZoneChip"] = "ZoneChip",
-            ["Datapad"] = "Datapad",
-            ["AutomaticRifle"] = "AutomaticRifleItem",
-            ["RapidFireAutomaticRifle"] = "RapidFireAutomaticRifleItem",
-            ["PreciseAutomaticRifle"] = "PreciseAutomaticRifleItem",
-            ["UltimateAutomaticRifle"] = "UltimateAutomaticRifleItem",
-            ["BasicHandHeldLauncher"] = "BasicHandHeldLauncherItem",
-            ["AdvancedHandHeldLauncher"] = "AdvancedHandHeldLauncherItem",
-            ["SemiAutoPistol"] = "SemiAutoPistolItem",
-            ["FullAutoPistol"] = "FullAutoPistolItem",
-            ["EliteAutoPistol"] = "ElitePistolItem",
-            ["Welder"] = "WelderItem",
-            ["Welder2"] = "Welder2Item",
-            ["Welder3"] = "Welder3Item",
-            ["Welder4"] = "Welder4Item",
-            ["AngleGrinder"] = "AngleGrinderItem",
-            ["AngleGrinder2"] = "AngleGrinder2Item",
-            ["AngleGrinder3"] = "AngleGrinder3Item",
-            ["AngleGrinder4"] = "AngleGrinder4Item",
-            ["HandDrill"] = "HandDrillItem",
-            ["HandDrill2"] = "HandDrill2Item",
-            ["HandDrill3"] = "HandDrill3Item",
-            ["HandDrill4"] = "HandDrill4Item",
-            ["NATO_25x184mmMagazine"] = "NATO_25x184mm",
-            ["Missile200mm"] = "Missile200mm",
-            ["SemiAutoPistolMagazine"] = "SemiAutoPistolMagazine",
-            ["FullAutoPistolMagazine"] = "FullAutoPistolMagazine",
-            ["ElitePistolMagazine"] = "ElitePistolMagazine",
-            ["AutomaticRifleGun_Mag_20rd"] = "AutomaticRifleGun_Mag_20rd",
-            ["RapidFireAutomaticRifleGun_Mag_50rd"] = "RapidFireAutomaticRifleGun_Mag_50rd",
-            ["PreciseAutomaticRifleGun_Mag_5rd"] = "PreciseAutomaticRifleGun_Mag_5rd",
-            ["UltimateAutomaticRifleGun_Mag_30rd"] = "UltimateAutomaticRifleGun_Mag_30rd",
-            ["AutocannonClip"] = "AutocannonClip",
-            ["LargeCalibreAmmo"] = "LargeCalibreAmmo",
-            ["MediumCalibreAmmo"] = "MediumCalibreAmmo",
-            ["LargeRailgunAmmo"] = "LargeRailgunAmmo",
-            ["SmallRailgunAmmo"] = "SmallRailgunAmmo",
-            ["Superconductor"] = "Superconductor",
-
-            // MODDED MAPPINGS
-            ["SmallCopperTube"] = "SmallCopperTube",
-            ["StrongCopperPlate"] = "StrongCopperPlate",
-            ["Diode"] = "Diode",
-            ["Trinium"] = "Trinium",
-            ["CeramicPlate"] = "CeramicPlate",
-            ["BrazingRod"] = "BrazingRod",
-            ["FlareGun"] = "FlareGunItem",
-            ["FlareClip"] = "FlareClip",
-            ["PrototechCoolingUnit"] = "PrototechCoolingUnit",
-            ["PrototechMachinery"] = "PrototechMachinery",
-            ["AdvancedMotor"] = "AdvancedMotor",
-            ["LiFePo4Cell"] = "LiFePo4Cell",
-            ["Sensor"] = "Sensor",
-            ["Stroma_Sleeve"] = "Stroma_Sleeve",
-            ["Resistor"] = "Resistor",
-            ["SteelPulley"] = "SteelPulley",
-            ["Rubber"] = "Rubber",
-            ["SteelWire"] = "SteelWire",
-            ["EnergyCristal"] = "EnergyCristal",
-            ["GoldWire"] = "GoldWire",
-            ["LED"] = "LED",
-            ["LithiumPowerCell"] = "LithiumPowerCell",
-            ["Transistor"] = "Transistor",
-            ["SteelSpring"] = "SteelSpring",
-            ["largehydrogeninjector"] = "largehydrogeninjector",
-            ["Plastic"] = "Plastic",
-            ["SteelBolt"] = "SteelBolt",
-            ["Reinforced_Mesh"] = "Reinforced_Mesh",
-            ["CoolingHeatsink"] = "CoolingHeatsink",
-            ["PolyCarbonatePlate"] = "PolyCarbonatePlate",
-            ["LiSCell"] = "LiSCell",
-            ["BareBrassWire"] = "BareBrassWire",
-            ["CopperZincPlate"] = "CopperZincPlate",
-            ["DenseSteelPlate"] = "DenseSteelPlate",
-            ["FaradiumRing"] = "FaradiumRing",
-            ["Flashpowder"] = "Flashpowder",
-            ["TitaniumAlloyPlate"] = "TitaniumAlloyPlate",
-            ["PrototechFrame"] = "PrototechFrame",
-            ["PrototechPanel"] = "PrototechPanel",
-            ["PrototechCapacitor"] = "PrototechCapacitor",
-            ["PrototechPropulsionUnit"] = "PrototechPropulsionUnit",
-            ["PrototechCircuitry"] = "PrototechCircuitry",
-            ["KC_Component"] = "KC_Component",
-            ["ReinforcedPlate"] = "ReinforcedPlate",
-            ["LeadPlate"] = "LeadPlate",
-            ["Circuit"] = "Circuit",
-            ["CapacitorBank"] = "CapacitorBank",
-            ["HeatSink-T2"] = "HeatSink-T2",
-            ["AluminiumPlate"] = "AluminiumPlate",
-            ["LeadAcidCell"] = "LeadAcidCell",
-            ["CopperWire"] = "CopperWire",
-            ["MediumCopperTube"] = "MediumCopperTube",
-            ["DuraniumPlate"] = "DuraniumPlate",
-            ["Neutronium"] = "Neutronium",
-        };
 
         private readonly Dictionary<string, string> getProductType = new Dictionary<string, string>()
         {
@@ -933,6 +741,10 @@ namespace IngameScript
             ["MediumCopperTube"] = "Component",
             ["DuraniumPlate"] = "Component",
             ["Neutronium"] = "Component",
+            ["Brass"] = "Component",
+            ["Nitrogen"] = "Component",
+            ["Helium"] = "Component",
+            ["Chlorine"] = "Component"
         };
 
         private readonly string[] componentPrefixes = new string[]
@@ -953,172 +765,6 @@ namespace IngameScript
             "GasContainerObject",
             "Datapad"
         };
-
-        private readonly Ores[] basicRefineryOres = new Ores[]
-        {
-            Ores.Iron, Ores.Nickel, Ores.Cobalt, Ores.Silicon, Ores.Magnesium, Ores.Stone, Ores.Scrap, Ores.Copper,
-            Ores.Tin, Ores.Lead
-        }; // Added common basic modded ores
-
-        private readonly Dictionary<Ores, Ingots> oreToIngot = new Dictionary<Ores, Ingots>()
-        {
-            [Ores.Cobalt] = Ingots.Cobalt,
-            [Ores.Gold] = Ingots.Gold,
-            [Ores.Iron] = Ingots.Iron,
-            [Ores.Magnesium] = Ingots.Magnesium,
-            [Ores.Nickel] = Ingots.Nickel,
-            [Ores.Platinum] = Ingots.Platinum,
-            [Ores.Scrap] = Ingots.Iron,
-            [Ores.Silicon] = Ingots.Silicon,
-            [Ores.Silver] = Ingots.Silver,
-            [Ores.Stone] = Ingots.Stone,
-            [Ores.Uranium] = Ingots.Uranium,
-            // MODDED MAPPINGS
-            //[Ores.Deuterium] = Ingots.Deuterium2, // Guessing based on list Deuterium2 ore exists?
-            [Ores.Bauxite] = Ingots.Aluminium,
-            [Ores.Lithium] = Ingots.Lithium,
-            [Ores.Copper] = Ingots.Copper,
-            [Ores.Spice] = Ingots.Spice,
-            [Ores.Shale] = Ingots.Oil,
-            [Ores.Calcium] = Ingots.Calcium,
-            [Ores.Sulfur] = Ingots.Sulfur,
-            [Ores.Phosphorus] = Ingots.Phosphorus,
-            [Ores.Tungsten] = Ingots.Tungsten,
-            [Ores.Sodium] = Ingots.Sodium,
-            [Ores.Neodymium] = Ingots.Nadium, // Guessing Nadium/Neodymium relationship
-            [Ores.Mercury] = Ingots.Mercury,
-            [Ores.Osmium] = Ingots.Osmium,
-            [Ores.Duranium] = Ingots.Duranium,
-            [Ores.Kaldaryn] = Ingots.Kaldaryn,
-            [Ores.Neutronium] = Ingots.Neutronium,
-            [Ores.Rhodium] = Ingots.Rhodium,
-            [Ores.Potassium] = Ingots.Potassium,
-            [Ores.Tin] = Ingots.Tin,
-            [Ores.Lead] = Ingots.Lead,
-            [Ores.Galena] = Ingots.Galena,
-            [Ores.Hyperium] = Ingots.Hyperium,
-            [Ores.Stromatolith] = Ingots.Stromaticite,
-            [Ores.Nadium] = Ingots.Nadium,
-            [Ores.Trinium] = Ingots.Trinium,
-            [Ores.Zinc] = Ingots.Zinc,
-            [Ores.Carbon] = Ingots.Carbon,
-            [Ores.Coal] = Ingots.Coal,
-            [Ores.Iridium] = Ingots.Iridium,
-        };
-
-        private readonly Dictionary<Ingots, Ores[]> ingotToOres = new Dictionary<Ingots, Ores[]>()
-        {
-            [Ingots.Cobalt] = new Ores[] { Ores.Cobalt },
-            [Ingots.Gold] = new Ores[] { Ores.Gold },
-            [Ingots.Iron] = new Ores[] { Ores.Iron, Ores.Scrap },
-            [Ingots.Magnesium] = new Ores[] { Ores.Magnesium },
-            [Ingots.Nickel] = new Ores[] { Ores.Nickel },
-            [Ingots.Platinum] = new Ores[] { Ores.Platinum },
-            [Ingots.Silicon] = new Ores[] { Ores.Silicon },
-            [Ingots.Silver] = new Ores[] { Ores.Silver },
-            [Ingots.Stone] = new Ores[] { Ores.Stone },
-            [Ingots.Uranium] = new Ores[] { Ores.Uranium },
-            // MODDED MAPPINGS
-            [Ingots.Aluminium] = new Ores[] { Ores.Bauxite },
-            [Ingots.Lithium] = new Ores[] { Ores.Lithium },
-            [Ingots.Copper] = new Ores[] { Ores.Copper },
-            [Ingots.Spice] = new Ores[] { Ores.Spice },
-            [Ingots.Oil] = new Ores[] { Ores.Shale },
-            [Ingots.Calcium] = new Ores[] { Ores.Calcium },
-            [Ingots.Sulfur] = new Ores[] { Ores.Sulfur },
-            [Ingots.Phosphorus] = new Ores[] { Ores.Phosphorus },
-            [Ingots.Tungsten] = new Ores[] { Ores.Tungsten },
-            [Ingots.Sodium] = new Ores[] { Ores.Sodium },
-            [Ingots.Mercury] = new Ores[] { Ores.Mercury },
-            [Ingots.Osmium] = new Ores[] { Ores.Osmium },
-            [Ingots.Duranium] = new Ores[] { Ores.Duranium },
-            [Ingots.Kaldaryn] = new Ores[] { Ores.Kaldaryn },
-            [Ingots.Neutronium] = new Ores[] { Ores.Neutronium },
-            [Ingots.Rhodium] = new Ores[] { Ores.Rhodium },
-            [Ingots.Potassium] = new Ores[] { Ores.Potassium },
-            [Ingots.Tin] = new Ores[] { Ores.Tin },
-            [Ingots.Lead] = new Ores[] { Ores.Lead },
-            [Ingots.Galena] = new Ores[] { Ores.Galena },
-            [Ingots.Hyperium] = new Ores[] { Ores.Hyperium },
-            [Ingots.Stromaticite] = new Ores[] { Ores.Stromatolith },
-            [Ingots.Nadium] = new Ores[] { Ores.Nadium, Ores.Neodymium },
-            [Ingots.Trinium] = new Ores[] { Ores.Trinium },
-            [Ingots.Zinc] = new Ores[] { Ores.Zinc },
-            [Ingots.Carbon] = new Ores[] { Ores.Carbon },
-            [Ingots.Coal] = new Ores[] { Ores.Coal },
-            [Ingots.Iridium] = new Ores[] { Ores.Iridium },
-            // Ingots that might be alloys or have no direct ore mapping in the list:
-            [Ingots.Brass] = new Ores[] { Ores.Copper, Ores.Zinc }, // Guessing alloy
-            [Ingots.Unobtany] = new Ores[] { },
-            [Ingots.Titanium] = new Ores[] { },
-            [Ingots.Prometeus] = new Ores[] { },
-            [Ingots.Nitrogen] = new Ores[] { },
-            [Ingots.Chlorine] = new Ores[] { },
-            [Ingots.Helium] = new Ores[] { },
-            [Ingots.Ceramic] = new Ores[] { Ores.Stone }, // Guess
-            [Ingots.Perchlorate] = new Ores[] { },
-            [Ingots.Vecuronium] = new Ores[] { },
-            [Ingots.Fulgurius] = new Ores[] { },
-            [Ingots.Fluorite] = new Ores[] { },
-            [Ingots.Pentaxid] = new Ores[] { },
-            [Ingots.Acidium] = new Ores[] { },
-            [Ingots.Faradium] = new Ores[] { },
-            [Ingots.PrototechScrap] = new Ores[] { },
-        };
-
-// IMPORTANT: YOU MUST UPDATE REFINERY EFFICIENCIES!
-// Default placeholder is 1.0 (100% efficient) or 0.7 (standard)
-        private readonly Dictionary<Ores, VRage.MyFixedPoint> conversionRates =
-            new Dictionary<Ores, VRage.MyFixedPoint>()
-            {
-                [Ores.Cobalt] = FP("0.3"),
-                [Ores.Gold] = FP("0.01"),
-                [Ores.Ice] = 0,
-                [Ores.Iron] = FP("0.7"),
-                [Ores.Magnesium] = FP("0.007"),
-                [Ores.Nickel] = FP("0.4"),
-                [Ores.Platinum] = FP("0.005"),
-                [Ores.Scrap] = FP("0.8"),
-                [Ores.Silicon] = FP("0.7"),
-                [Ores.Silver] = FP("0.1"),
-                [Ores.Stone] = FP("0.014"),
-                [Ores.Uranium] = FP("0.01"),
-                // MODDED RATES - TODO: UPDATE THESE
-                [Ores.Deuterium] = FP("0.5"),
-                [Ores.Bauxite] = FP("0.6"),
-                [Ores.Lithium] = FP("0.5"),
-                [Ores.Copper] = FP("0.7"),
-                [Ores.Spice] = FP("0.1"),
-                [Ores.Shale] = FP("0.5"),
-                [Ores.Calcium] = FP("0.5"),
-                [Ores.Sulfur] = FP("0.5"),
-                [Ores.Phosphorus] = FP("0.5"),
-                [Ores.Tungsten] = FP("0.4"),
-                [Ores.Marble] = FP("0.5"),
-                [Ores.Sodium] = FP("0.5"),
-                [Ores.Neodymium] = FP("0.1"),
-                [Ores.Mercury] = FP("0.3"),
-                [Ores.Osmium] = FP("0.1"),
-                [Ores.Duranium] = FP("0.1"),
-                [Ores.Kaldaryn] = FP("0.1"),
-                [Ores.Neutronium] = FP("0.01"),
-                [Ores.Rhodium] = FP("0.1"),
-                [Ores.Potassium] = FP("0.5"),
-                [Ores.Nitre] = FP("0.5"),
-                [Ores.Tin] = FP("0.7"),
-                [Ores.Lead] = FP("0.7"),
-                [Ores.Galena] = FP("0.5"),
-                [Ores.Hyperium] = FP("0.05"),
-                [Ores.LiquidOxygen] = FP("0.9"),
-                [Ores.LiquidHydrogen] = FP("0.9"),
-                [Ores.Stromatolith] = FP("0.5"),
-                [Ores.Nadium] = FP("0.1"),
-                [Ores.Trinium] = FP("0.2"),
-                [Ores.Zinc] = FP("0.6"),
-                [Ores.Carbon] = FP("0.5"),
-                [Ores.Coal] = FP("0.5"),
-                [Ores.Iridium] = FP("0.05"),
-            };
 
         private readonly Dictionary<string, double> effectivenessMapping = new Dictionary<string, double>()
         {
@@ -1163,26 +809,6 @@ namespace IngameScript
             }
 
             maxOreLength = 0;
-            foreach (var name in oreTranslation.Values)
-            {
-                if (name.Length > maxOreLength)
-                    maxOreLength = name.Length;
-            }
-
-            // account for possible '^' character for ores that can be refined in an Basic Refinery
-            foreach (var ore in basicRefineryOres)
-            {
-                if (oreTranslation.ContainsKey(ore))
-                {
-                    if (oreTranslation[ore].Length + 1 > maxOreLength)
-                        maxOreLength = oreTranslation[ore].Length + 1;
-                }
-            }
-
-            if (oreTranslation[Ores.Scrap].Length == maxOreLength)
-            {
-                maxOreLength++; //Scrap Metal needs 1 more character (asterisk) at the end
-            }
 
             if (ingotDecimals < 0)
             {
@@ -1219,18 +845,14 @@ namespace IngameScript
 
                 try
                 {
-                    assemblerGroupName = props[0];
-                    lcdName1 = props[1];
-                    lcdName2 = props[2];
-                    lcdName3 = props[3];
-                    Runtime.UpdateFrequency = (UpdateFrequency)Enum.Parse(typeof(UpdateFrequency), props[4]);
-                    effectivenessMultiplier = double.Parse(props[5]);
-                    averageEffectivenesses = bool.Parse(props[6]);
+                    lcdName2 = props[0];
+                    Runtime.UpdateFrequency = (UpdateFrequency)Enum.Parse(typeof(UpdateFrequency), props[1]);
+                    effectivenessMultiplier = double.Parse(props[2]);
+                    averageEffectivenesses = bool.Parse(props[3]);
                 }
                 catch (Exception)
                 {
                     Echo("Error while trying to restore previous configuration. Script needs to be restarted.");
-                    assemblerGroupName = lcdName1 = lcdName2 = lcdName3 = "";
                     Runtime.UpdateFrequency = UpdateFrequency.None;
                     effectivenessMultiplier = 1;
                     averageEffectivenesses = true;
@@ -1253,10 +875,7 @@ namespace IngameScript
             // This method is optional and can be removed if not
             // needed.
             Storage = "";
-            SaveProperty(assemblerGroupName);
-            SaveProperty(lcdName1);
             SaveProperty(lcdName2);
-            SaveProperty(lcdName3);
             SaveProperty(Runtime.UpdateFrequency.ToString());
             SaveProperty(effectivenessMultiplier.ToString());
             SaveProperty(averageEffectivenesses.ToString());
@@ -1278,16 +897,11 @@ namespace IngameScript
                 try
                 {
                     var spl = argument.Split(';');
-                    assemblerGroupName = spl[0];
-                    if (spl.Length > 1)
-                        lcdName1 = spl[1];
-                    if (spl.Length > 2)
-                        lcdName2 = spl[2];
-                    if (spl.Length > 3)
-                        lcdName3 = spl[3];
-                    if (spl.Length > 4 && spl[4] != "")
+                    if (spl.Length > 0)
+                        lcdName2 = spl[0];
+                    if (spl.Length > 4 && spl[1] != "")
                     {
-                        effectivenessMultiplier = Math.Pow(2, int.Parse(spl[4]) / 8d);
+                        effectivenessMultiplier = Math.Pow(2, int.Parse(spl[1]) / 8d);
                         averageEffectivenesses = false;
                     }
                     else
@@ -1305,27 +919,23 @@ namespace IngameScript
                 }
             }
 
-            lcd1 = GridTerminalSystem.GetBlockWithName(lcdName1) as IMyTextPanel;
             lcd2 = GridTerminalSystem.GetBlockWithName(lcdName2) as IMyTextPanel;
-            lcd3 = GridTerminalSystem.GetBlockWithName(lcdName3) as IMyTextPanel;
 
-            if (lcd1 == null && lcd2 == null && lcd3 == null)
+            if (lcd2 == null)
             {
                 Echo("Error: at least one valid LCD Panel must be specified.");
                 Runtime.UpdateFrequency = UpdateFrequency.None;
                 return;
             }
 
-            LCDType type1, type2, type3;
-            if ((type1 = CheckLCD(lcd1)) == LCDType.OTHER) lcd1 = null;
+            LCDType type2;
             if ((type2 = CheckLCD(lcd2)) == LCDType.OTHER) lcd2 = null;
-            if ((type3 = CheckLCD(lcd3)) == LCDType.OTHER) lcd3 = null;
 
             Runtime.UpdateFrequency = UpdateFrequency.Update100;
 
             bool fromGroup = true;
 
-            var assemblersGroup = GridTerminalSystem.GetBlockGroupWithName(assemblerGroupName);
+            var assemblersGroup = GridTerminalSystem.GetBlockGroupWithName("");
             List<IMyAssembler> assemblers = new List<IMyAssembler>();
             if (assemblersGroup != null)
             {
@@ -1358,9 +968,6 @@ namespace IngameScript
                 else
                     refineries.Add(x);
 
-            atLeastOneRefinery = refineries.Count > 0;
-            atLeastOnebasicRefinery = basicRefinerys.Count > 0;
-
             if (averageEffectivenesses)
             {
                 if (refineries.Count == 0)
@@ -1385,7 +992,6 @@ namespace IngameScript
 
             Dictionary<string, VRage.MyFixedPoint> componentAmounts = new Dictionary<string, VRage.MyFixedPoint>();
             Dictionary<Ingots, VRage.MyFixedPoint> ingotAmounts = new Dictionary<Ingots, VRage.MyFixedPoint>();
-            Dictionary<Ores, VRage.MyFixedPoint> oreAmounts = new Dictionary<Ores, VRage.MyFixedPoint>();
             bool unknownIngotsOres = false;
             foreach (var b in cubeBlocks)
             {
@@ -1402,7 +1008,7 @@ namespace IngameScript
                             {
                                 AddCountToDict(componentAmounts, item.Type.SubtypeId, item.Amount);
                             }
-                            else if (type.Equals("MyObjectBuilder_Ingot"))
+                            else if (type.Equals("MyObjectBuilder_Ingot") || item.Type.SubtypeId.Contains("Ice"))
                             {
                                 try
                                 {
@@ -1411,18 +1017,7 @@ namespace IngameScript
                                 }
                                 catch (ArgumentException)
                                 {
-                                    unknownIngotsOres = true;
-                                }
-                            }
-                            else if (type.Equals("MyObjectBuilder_Ore"))
-                            {
-                                try
-                                {
-                                    AddCountToDict(oreAmounts, (Ores)Enum.Parse(typeof(Ores), item.Type.SubtypeId),
-                                        item.Amount);
-                                }
-                                catch (Exception)
-                                {
+                                    Echo("WARNING: Unknown ingot: " + item.Type.SubtypeId);
                                     unknownIngotsOres = true;
                                 }
                             }
@@ -1441,8 +1036,8 @@ namespace IngameScript
             string smallTitle, wideTitle;
             if (fromGroup)
             {
-                smallTitle = string.Format(titleGroupSmallLCD, assemblerGroupName, assemblers.Count);
-                wideTitle = string.Format(titleGroup, assemblerGroupName, assemblers.Count);
+                smallTitle = string.Format(titleGroupSmallLCD, "", assemblers.Count);
+                wideTitle = string.Format(titleGroup, "", assemblers.Count);
             }
             else
             {
@@ -1495,177 +1090,6 @@ namespace IngameScript
             }
 
             Me.CustomData += output + "\n\n";
-            var output_lcd2 = output;
-
-
-            var oresList = GetTotalOres(missingIngots);
-            List<Ores> missingOres = new List<Ores>();
-            if (lcd3 == null && fitOn2IfPossible)
-            {
-                output = "\n" + lcd3Title.ToUpper() + "\n\n";
-            }
-            else
-            {
-                output = (type3 == LCDType.WIDE ? wideTitle : smallTitle) + "\n" + lcd3Title.ToUpper() + "\n\n";
-            }
-
-            decimalFmt = (oreDecimals > 0 ? "." : "") + new string('0', oreDecimals);
-            string scrapOutput = "";
-            bool atLeastOneOrePrefersArc = false;
-            for (int i = 0; i < oresList.Count; i++)
-            {
-                var ores = oresList[i];
-                var amountPresent = GetCountFromDic(oreAmounts, ores.Key);
-                string oreName = oreTranslation[ores.Key] + (ores.Key == Ores.Scrap ? "*" : "");
-                ;
-                if (conversionData[ores.Key].basicRefinery)
-                {
-                    oreName += "^";
-                    atLeastOneOrePrefersArc = true;
-                }
-
-                string separator = " | ";
-                string normalFmt = "{0:0" + decimalFmt + "}";
-                string amountStr = string.Format(normalFmt, (decimal)amountPresent);
-                string neededStr = string.Format(normalFmt, (decimal)ores.Value);
-                var missing = ores.Value - amountPresent;
-                if (missing > 0)
-                    missingOres.Add(ores.Key);
-
-                string missingStr = missing > 0 ? string.Format(normalFmt, (decimal)missing) : "";
-                string warnStr = ">>", okStr = "";
-                string na = "-", endNa = "";
-                if ((lcd3 != null && lcd3.Font.Equals(monospaceFontName)) || (lcd3 == null && fitOn2IfPossible &&
-                                                                              lcd2 != null &&
-                                                                              lcd2.Font.Equals(monospaceFontName)))
-                {
-                    oreName = String.Format("{0,-" + maxOreLength + "}", oreName);
-                    separator = "|";
-                    amountStr = FormatNumber(amountPresent, oreWidth, oreDecimals);
-                    neededStr = FormatNumber(ores.Value, oreWidth, oreDecimals);
-                    missingStr = missing > 0 ? FormatNumber(missing, oreWidth, oreDecimals) : new string(' ', oreWidth);
-                    warnStr = ">> ";
-                    okStr = "   ";
-                    na = new string(' ', (oreWidth - 1) / 2) + "-" + new string(' ', oreWidth - 1 - (oreWidth - 1) / 2);
-                    endNa = new string(' ', oreWidth);
-                }
-
-                switch (ores.Key)
-                {
-                    case Ores.Scrap:
-                        if (amountPresent > 0)
-                        {
-                            output += String.Format("{0}{1} {2}{3}{4}{3}{5}\n", okStr, oreName, amountStr, separator,
-                                na, endNa);
-                            var savedIron = amountPresent * conversionData[Ores.Scrap].conversionRate *
-                                            (1f / conversionData[Ores.Iron].conversionRate);
-                            scrapOutput = "\n*" + String.Format(scrapMetalMessage,
-                                              FormatNumber(amountPresent, oreWidth, oreDecimals).Trim(),
-                                              oreTranslation[Ores.Scrap],
-                                              FormatNumber(savedIron, oreWidth, oreDecimals).Trim(),
-                                              oreTranslation[Ores.Iron]) +
-                                          "\n";
-                        }
-
-                        break;
-                    case Ores.Ice:
-                        output += String.Format("{0}{1} {2}{3}{4}{3}{5}\n", (missing > 0 ? warnStr : okStr), oreName,
-                            amountStr, separator, na, endNa);
-                        break;
-                    default:
-                        output += String.Format("{0}{1} {2}{3}{4}{3}{5}\n", (missing > 0 ? warnStr : okStr), oreName,
-                            amountStr, separator, neededStr, missingStr);
-                        break;
-                }
-            }
-
-            output += scrapOutput;
-            if (atLeastOneOrePrefersArc)
-                output += (scrapOutput == "" ? "\n" : "") + basicRefineryEffUsed +
-                          (refineries.Count == 0 ? noRefineryFound : betterYield) + "\n";
-
-            double avgPorts = 8 * Math.Log(effectivenessMultiplier) / log2;
-            string avgPortsStr;
-            if (!averageEffectivenesses)
-            {
-                avgPortsStr = Math.Round(avgPorts).ToString();
-            }
-            else
-            {
-                avgPortsStr = avgPorts.ToString("F1");
-            }
-
-            output += String.Format("\n" + refineryMessage + "\n",
-                effectivenessMultiplier * 100,
-                averageEffectivenesses ? "~" : "",
-                avgPortsStr,
-                averageEffectivenesses ? refineryMessageCauseAvg : refineryMessageCauseUser);
-            if (lcd3 != null)
-            {
-                ShowAndSetFontSize(lcd3, output);
-            }
-            else if (fitOn2IfPossible && lcd2 != null)
-            {
-                ShowAndSetFontSize(lcd2, output_lcd2 + output);
-            }
-
-            Me.CustomData += output + "\n\n";
-
-
-            output = (type1 == LCDType.WIDE ? wideTitle : smallTitle) + "\n" + lcd1Title.ToUpper() + "\n\n";
-            foreach (var component in compList)
-            {
-                string subTypeId = StripDef(component.Key);
-
-                // Lookup using correct mapping
-                string itemSubtype = subTypeId;
-                if (blueprintDefSubtypeToItemSubtype.ContainsKey(subTypeId))
-                {
-                    itemSubtype = blueprintDefSubtypeToItemSubtype[subTypeId];
-                }
-
-                var amountPresent = GetCountFromDic(componentAmounts, itemSubtype);
-                string componentName = TranslateDef(subTypeId);
-
-                string amountStr = amountPresent.ToString();
-                string neededStr = component.Value.ToString();
-                bool missingOresForComponent = false;
-                if (component.Value > 0 && componentsToIngots.ContainsKey(subTypeId))
-                {
-                    foreach (var ingot in componentsToIngots[subTypeId].Keys)
-                    {
-                        if (ingotToOres.ContainsKey(ingot) && ingotToOres[ingot].Length > 0)
-                        {
-                            if (missingOres.Contains(ingotToOres[ingot][0]))
-                            {
-                                missingOresForComponent = true;
-                                break;
-                            }
-                        }
-                    }
-                }
-
-                string warnStr = ">>", okStr = "";
-                if (lcd1 != null && lcd1.Font.Equals(monospaceFontName))
-                {
-                    componentName = String.Format("{0,-" + maxComponentLength + "}", componentName);
-                    amountStr = FormatNumber(amountPresent, compWidth, 0);
-                    neededStr = FormatNumber(component.Value, compWidth, 0);
-                    warnStr = ">> ";
-                    okStr = "   ";
-                }
-
-                output += String.Format("{0}{1} {2}|{3}\n",
-                    (missingOresForComponent || amountPresent < -component.Value) ? warnStr : okStr, componentName,
-                    amountStr, neededStr);
-            }
-
-            if (lcd1 != null)
-            {
-                ShowAndSetFontSize(lcd1, output);
-            }
-
-            Me.CustomData += output + "\n\n";
         }
 
 
@@ -1705,19 +1129,9 @@ namespace IngameScript
 
         private void WriteToAll(string s)
         {
-            if (lcd1 != null)
-            {
-                ShowAndSetFontSize(lcd1, s);
-            }
-
             if (lcd2 != null)
             {
                 ShowAndSetFontSize(lcd2, s);
-            }
-
-            if (lcd3 != null)
-            {
-                ShowAndSetFontSize(lcd3, s);
             }
         }
 
@@ -1761,14 +1175,6 @@ namespace IngameScript
             });
 
             return compList;
-        }
-
-        private string TranslateDef(string definition)
-        {
-            string stripped = definition.Replace("MyObjectBuilder_BlueprintDefinition/", "");
-            if (componentTranslation.ContainsKey(stripped))
-                return componentTranslation[stripped];
-            return stripped;
         }
 
         private string StripDef(string str)
@@ -1852,68 +1258,6 @@ namespace IngameScript
             var ingotsList = ingotsNeeded.ToList();
             ingotsList.Sort((x, y) => string.Compare(ingotTranslation[x.Key], ingotTranslation[y.Key]));
             return ingotsList;
-        }
-
-        private List<KeyValuePair<Ores, VRage.MyFixedPoint>> GetTotalOres(
-            List<KeyValuePair<Ingots, VRage.MyFixedPoint>> ingots)
-        {
-            Dictionary<Ores, VRage.MyFixedPoint> oresNeeded = new Dictionary<Ores, VRage.MyFixedPoint>();
-
-            foreach (Ores ore in Enum.GetValues(typeof(Ores)))
-            {
-                if (showAllIngotsOres)
-                {
-                    oresNeeded[ore] = 0;
-                }
-
-                conversionData[ore] = GetConversionData(ore);
-            }
-
-
-            foreach (var pair in ingots)
-            {
-                if (ingotToOres.ContainsKey(pair.Key))
-                {
-                    foreach (var ore in ingotToOres[pair.Key])
-                    {
-                        // Prevent div by zero if an ore is missing conversion data
-                        float rate = conversionData.ContainsKey(ore) ? conversionData[ore].conversionRate : 0.1f;
-                        if (rate == 0) rate = 1f; // fallback
-                        AddCountToDict<Ores>(oresNeeded, ore, pair.Value * (1 / rate));
-                    }
-                }
-            }
-
-            var oreList = oresNeeded.ToList();
-            oreList.Sort((x, y) => string.Compare(oreTranslation[x.Key], oreTranslation[y.Key]));
-            return oreList;
-        }
-
-        private struct ConversionData
-        {
-            public float conversionRate;
-            public bool basicRefinery;
-        }
-
-        private ConversionData GetConversionData(Ores ore)
-        {
-            float baseRate = 0.1f;
-            if (conversionRates.ContainsKey(ore)) baseRate = (float)conversionRates[ore];
-
-            var refConvRate = Math.Min(1f, 1.0f * baseRate * (float)effectivenessMultiplier);
-            var ret = new ConversionData { conversionRate = refConvRate, basicRefinery = false };
-            if (basicRefineryOres.Contains(ore))
-            {
-                var arcConvRate = Math.Min(1f, 0.7f * baseRate);
-                if ((arcConvRate > refConvRate && (atLeastOnebasicRefinery == atLeastOneRefinery)) ||
-                    (atLeastOnebasicRefinery && !atLeastOneRefinery))
-                {
-                    ret.conversionRate = arcConvRate;
-                    ret.basicRefinery = true;
-                }
-            }
-
-            return ret;
         }
 
         private double GetRefineryEffectiveness(IMyRefinery r)
@@ -2025,12 +1369,11 @@ namespace IngameScript
             lcd.FontSize = Math.Min(maxFontSizeByWidth, maxFontSizeByHeight);
         }
 
-        private string assemblerGroupName = "", lcdName1 = "", lcdName2 = "", lcdName3 = "";
+        private string lcdName2 = "LCDAssemblerMissingIngots";
         private double effectivenessMultiplier = 1;
         private bool averageEffectivenesses = true;
 
-        private IMyTextPanel lcd1, lcd2, lcd3;
-        private readonly double log2 = Math.Log(2);
+        private IMyTextPanel  lcd2;
         private const float lcdSizeCorrection = 0.15f;
 
         private readonly string[] smallLCDs = new string[]
@@ -2042,8 +1385,5 @@ namespace IngameScript
             wideLCDHeight = 17.75f - lcdSizeCorrection,
             LCDWidth = wideLCDWidth / 2,
             LCDHeight = wideLCDHeight;
-
-        private bool atLeastOneRefinery = false, atLeastOnebasicRefinery = false;
-        private Dictionary<Ores, ConversionData> conversionData = new Dictionary<Ores, ConversionData>();
     }
 }
