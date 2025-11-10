@@ -1,0 +1,16 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Mdk.PbScriptAssemblerNeed", "Mdk.PbScriptAssemblerNeed\Mdk.PbScriptAssemblerNeed.csproj", "{F2477D82-6516-4D74-8F42-A06502B07A66}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{F2477D82-6516-4D74-8F42-A06502B07A66}.Debug|x64.ActiveCfg = Debug|x64
+		{F2477D82-6516-4D74-8F42-A06502B07A66}.Debug|x64.Build.0 = Debug|x64
+		{F2477D82-6516-4D74-8F42-A06502B07A66}.Release|x64.ActiveCfg = Release|x64
+		{F2477D82-6516-4D74-8F42-A06502B07A66}.Release|x64.Build.0 = Release|x64
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,7 @@
+C:\Users\user\RiderProjects\Mdk.PbScriptAssemblerNeed\Mdk.PbScriptAssemblerNeed\obj\x64\Debug\netframework48\Mdk.PbScriptAssemblerNeed.csproj.AssemblyReference.cache
+C:\Users\user\RiderProjects\Mdk.PbScriptAssemblerNeed\Mdk.PbScriptAssemblerNeed\obj\x64\Debug\netframework48\Mdk.PbScriptAssemblerNeed.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\user\RiderProjects\Mdk.PbScriptAssemblerNeed\Mdk.PbScriptAssemblerNeed\obj\x64\Debug\netframework48\Mdk.PbScriptAssemblerNeed.csproj.CoreCompileInputs.cache
+C:\Users\user\RiderProjects\Mdk.PbScriptAssemblerNeed\Mdk.PbScriptAssemblerNeed\bin\x64\Debug\netframework48\Mdk.PbScriptAssemblerNeed.dll
+C:\Users\user\RiderProjects\Mdk.PbScriptAssemblerNeed\Mdk.PbScriptAssemblerNeed\bin\x64\Debug\netframework48\Mdk.PbScriptAssemblerNeed.pdb
+C:\Users\user\RiderProjects\Mdk.PbScriptAssemblerNeed\Mdk.PbScriptAssemblerNeed\obj\x64\Debug\netframework48\Mdk.PbScriptAssemblerNeed.dll
+C:\Users\user\RiderProjects\Mdk.PbScriptAssemblerNeed\Mdk.PbScriptAssemblerNeed\obj\x64\Debug\netframework48\Mdk.PbScriptAssemblerNeed.pdb
